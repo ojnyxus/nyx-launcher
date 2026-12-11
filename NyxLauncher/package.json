@@ -1,0 +1,50 @@
+{
+  "name": "nyx-launcher",
+  "productName": "NYX Launcher",
+  "version": "2.3.0",
+  "description": "Launcher for NYX COMBAT (Fabric, Minecraft 1.21.11)",
+  "main": "src/main/main.js",
+  "author": "nyxmods",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core.test.js && node --no-warnings test/nyx-integration.js",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "msmc": "^5.0.1"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "net.nyxcombat.launcher",
+    "productName": "NYX Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bundled-mods",
+        "to": "bundled-mods"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
