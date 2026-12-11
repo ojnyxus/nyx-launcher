@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http://localhost:* http://127.0.0.1:* data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>NYX Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="titlebar">
+      <div class="tb-brand"><img src="../../assets/icon.png" alt=""><span>NYX LAUNCHER</span></div>
+      <div class="tb-controls">
+        <button id="tb-min" title="Minimize">&#8211;</button>
+        <button id="tb-max" title="Maximize">&#9633;</button>
+        <button id="tb-close" class="close" title="Close">&#10005;</button>
+      </div>
+    </header>
+    <div class="shell">
+      <nav id="sidebar"></nav>
+      <main id="view"></main>
+    </div>
+    <div id="toasts"></div>
+    <div id="modal-root"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
