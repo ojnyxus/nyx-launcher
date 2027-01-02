@@ -1,0 +1,27 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const b = require('../src/main/core/backups');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nyxbak-'));
+const w = path.join(root, 'saves', 'My World');
+const put = (rel, text) => { fs.mkdirSync(path.dirname(path.join(w, rel)), { recursive: true }); fs.writeFileSync(path.join(w, rel), text); };
+put('level.dat', 'v1'); put('region/r.0.0.mca', 'blocks'); put('session.lock', 'x');
+assert.deepStrictEqual(b.worlds(root), ['My World']);
+const first = b.create(root, 'My World', 1700000000001);
+assert.strictEqual(first.files, 2, 'session.lock is skipped');
+put('level.dat', 'v2 broken');
+b.restore(root, 'My World', first.file, 1700000000002);
+assert.strictEqual(fs.readFileSync(path.join(w, 'level.dat'), 'utf8'), 'v1');
+assert.strictEqual(fs.readFileSync(path.join(root, 'nyx-backups', 'replaced-1700000000002-My World', 'level.dat'), 'utf8'), 'v2 broken', 'current world is kept');
+console.log('  ok  backup and restore, current world kept aside');
+for (let i = 3; i < 12; i++) b.create(root, 'My World', 1700000000000 + i);
+assert.strictEqual(b.list(root, 'My World').length, 5);
+assert.throws(() => b.create(root, '../..'), /not found/);
+assert.throws(() => b.restore(root, 'My World', '../x.zip'), /not found/);
+b.create(root, 'My World'); // a copy made now is newer than the world
+assert.strictEqual(b.backupAll(root), 0, 'unchanged worlds are not backed up again');
+console.log('  ok  keeps 5, rejects bad names, skips unchanged worlds');
+fs.rmSync(root, { recursive: true, force: true });
+console.log('\n2 tests passed');

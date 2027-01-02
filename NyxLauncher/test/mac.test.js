@@ -1,0 +1,11 @@
+'use strict';
+const assert = require('assert');
+const path = require('path');
+const mojang = require('../src/main/core/mojang');
+const launchRules = mojang.ruleAllows;
+assert.strictEqual(mojang.javaExecutable('/r', 'darwin'), path.join('/r', 'jre.bundle', 'Contents', 'Home', 'bin', 'java'));
+assert.strictEqual(mojang.javaExecutable('/r', 'win32'), path.join('/r', 'bin', 'java.exe'));
+assert.strictEqual(mojang.javaExecutable('/r', 'linux'), path.join('/r', 'bin', 'java'));
+assert.ok(launchRules([{ action: 'allow', os: { name: 'osx' } }], { os: 'osx', arch: 'arm64' }), 'macOS-only rules (-XstartOnFirstThread, natives) apply on a Mac');
+console.log('  ok  macOS Java path and launch rules');
+console.log('\n1 tests passed');

@@ -1,0 +1,101 @@
+{
+  "name": "nyx-launcher",
+  "productName": "NYX Launcher",
+  "version": "2.9.0",
+  "description": "Launcher for NYX COMBAT (Fabric, Minecraft 1.21.11)",
+  "main": "src/main/main.js",
+  "author": "nyxmods",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core.test.js && node test/diagnose.test.js && node test/updater.test.js && node test/loading.test.js && node test/update-tools.test.js && node test/lobby-core.test.js && node test/bridge.test.js && node test/browserlogin.test.js && node test/discord.test.js && node test/packs.test.js && node test/backups.test.js && node test/mac.test.js && node test/versions.test.js && node test/authlib.test.js && node test/library.test.js && node test/copymod.test.js && node test/modupdate.test.js && node test/curseforge.test.js && node --no-warnings test/nyx-integration.js",
+    "dist": "electron-builder --win",
+    "prepare-update": "node tools/prepare-update.js",
+    "dist:mac": "node tools/check-config.js && electron-builder --mac --publish never",
+    "dist:linux": "node tools/check-config.js && electron-builder --linux --publish never",
+    "predist": "node tools/copy-mod.js",
+    "predist:linux": "node tools/copy-mod.js",
+    "predist:mac": "node tools/copy-mod.js"
+  },
+  "dependencies": {
+    "msmc": "^5.0.1",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "net.nyxcombat.launcher",
+    "productName": "NYX Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bundled-mods",
+        "to": "bundled-mods"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NYX Launcher",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "include": "build/installer.nsh",
+      "artifactName": "NYX-Launcher-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/ojnyxus/nyx-launcher/releases/latest/download",
+        "channel": "latest"
+      }
+    ],
+    "afterPack": "tools/adhoc-sign.js",
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon-mac.png",
+      "category": "public.app-category.games",
+      "identity": null,
+      "artifactName": "NYX-Launcher-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon-mac.png",
+      "category": "Game",
+      "artifactName": "NYX-Launcher-${version}-${arch}.${ext}"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const paths = require('../src/main/core/paths');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nyxmod-'));
+paths.init(path.join(tmp, 'data'));
+const { copyMod } = require('../tools/copy-mod');
+const instances = require('../src/main/core/instances');
+
+const launcher = path.join(tmp, 'NyxLauncher'), libs = path.join(tmp, 'NyxCombat', 'build', 'libs');
+assert.throws(() => copyMod(launcher), /Build the mod first/);
+fs.mkdirSync(libs, { recursive: true });
+fs.writeFileSync(path.join(libs, 'nyxcombat-2.4.0.jar'), 'mod');
+fs.writeFileSync(path.join(libs, 'nyxcombat-2.4.0-sources.jar'), 'src');
+fs.writeFileSync(path.join(launcher, 'bundled-mods', 'nyxcombat-2.3.0.jar'), 'old');
+assert.strictEqual(copyMod(launcher), 'nyxcombat-2.4.0.jar');
+assert.deepStrictEqual(fs.readdirSync(path.join(launcher, 'bundled-mods')), ['nyxcombat-2.4.0.jar']);
+console.log('  ok  the newest built jar is bundled, sources are skipped');
+
+const inst = instances.create({ name: 'c', bundled: true });
+const mods = path.join(instances.gameDir(inst.id), 'mods');
+fs.mkdirSync(mods, { recursive: true });
+fs.writeFileSync(path.join(mods, 'nyxcombat-2.3.0.jar'), 'old');
+fs.writeFileSync(path.join(mods, 'other.jar'), 'user');
+instances.syncBundled(inst.id, path.join(launcher, 'bundled-mods'));
+assert.deepStrictEqual(fs.readdirSync(mods).sort(), ['nyxcombat-2.4.0.jar', 'other.jar']);
+console.log('  ok  an update replaces the old mod in the instance (never two copies)');
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log('\n2 tests passed');

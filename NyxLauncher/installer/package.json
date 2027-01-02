@@ -1,0 +1,27 @@
+{
+  "name": "nyx-setup",
+  "productName": "NYX Setup",
+  "version": "2.5.0",
+  "description": "Branded setup program for NYX Launcher",
+  "main": "main.js",
+  "author": "nyxmods",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/lib.test.js",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "net.nyxcombat.setup",
+    "productName": "NYX Setup",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "lib.js", "renderer/**/*", "assets/**/*", "package.json"],
+    "extraResources": [{ "from": "payload", "to": "payload" }],
+    "win": { "target": ["portable"], "icon": "assets/icon.ico", "requestedExecutionLevel": "asInvoker" },
+    "portable": { "artifactName": "NYX-Setup-${version}.exe" }
+  }
+}

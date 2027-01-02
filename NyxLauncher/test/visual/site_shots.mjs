@@ -1,0 +1,13 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const pg = await ctx.newPage();
+const errs=[]; pg.on('pageerror', e=>errs.push(String(e)));
+await ctx.route('**/functions/v1/api/event', r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({event:{id:'xmas2026',name:'NYX Winter Event',description:'Claim the limited Emoji Head collection. It can only be claimed while the event is running - you keep it forever.',state:'active',msLeft:13*86400e3+5*3600e3,items:[]}})}));
+await ctx.route('**/functions/v1/api/news**', r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({items:[{id:1,title:'Winter Event is live',body:'Claim 10 limited emoji heads.',tag:'event',createdAt:Date.now()}]})}));
+await ctx.route('**/functions/v1/api/cosmetics', r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({items:[]})}));
+await pg.goto('http://localhost:8787/'); await pg.waitForTimeout(3200);
+await pg.screenshot({ path: '/tmp/site_top.png' });
+await pg.evaluate(() => document.getElementById('event').scrollIntoView()); await pg.waitForTimeout(600);
+await pg.screenshot({ path: '/tmp/site_event.png' });
+console.log('preloader gone:', await pg.evaluate(() => !document.getElementById('pre')), 'xmas:', await pg.evaluate(() => document.body.classList.contains('xmas')));
+console.log('errors', JSON.stringify(errs));
+await b.close();

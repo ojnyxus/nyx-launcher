@@ -1,0 +1,26 @@
+'use strict';
+const assert = require('assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const paths = require('../src/main/core/paths');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nyxal-'));
+paths.init(tmp);
+const authlib = require('../src/main/core/authlib');
+(async () => {
+  const jar = Buffer.from('agent');
+  const sha256 = crypto.createHash('sha256').update(jar).digest('hex');
+  const fetchInfo = async (u) => (u === authlib.LATEST ? { download_url: 'https://example/a.jar', checksums: { sha256 } } : { signaturePublickey: 'k' });
+  const download = async (u, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, jar); };
+  const base = { session: { userType: 'legacy' }, apiUrl: 'https://x.test/api/', fetchInfo, download };
+  const args = await authlib.jvmArgs(base);
+  assert.ok(args[0].startsWith('-javaagent:') && args[0].endsWith('=https://x.test/api/yggdrasil'));
+  assert.deepStrictEqual(await authlib.jvmArgs({ ...base, session: { userType: 'msa' } }), [], 'Microsoft accounts are never redirected');
+  assert.deepStrictEqual(await authlib.jvmArgs({ ...base, enabled: false }), []);
+  assert.deepStrictEqual(await authlib.jvmArgs({ ...base, fetchInfo: async () => { throw new Error('503'); } }), [], 'server not set up: start normally');
+  fs.rmSync(paths.dir('authlib', 'authlib-injector.jar'), { force: true });
+  assert.deepStrictEqual(await authlib.jvmArgs({ ...base, download: async (u, to) => fs.writeFileSync(to, 'tampered') }), []);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('  ok  agent only for offline accounts, checksum verified, failures never block the game\n\n1 tests passed');
+})();

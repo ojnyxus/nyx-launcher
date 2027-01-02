@@ -1,0 +1,12 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 860, height: 540 } });
+const errs=[]; pg.on('pageerror', e=>errs.push(String(e)));
+await pg.addInitScript(() => { let cb = null; window.setup = { info: async () => ({ manifest: { version: '2.5.0', file: 'x.exe', installedBytes: 1 }, dir: 'C:\\Users\\Ala\\AppData\\Local\\Programs\\NYX Launcher' }), pickDir: async () => 'D:\\Games\\NYX Launcher', install: () => new Promise((res) => { window.__finish = () => res({ dir: 'C:\\x' }); window.__fail = (m) => { res; }; }), launch: async () => {}, quit: async () => {}, minimize: async () => {}, onProgress: (c) => { cb = c; window.__prog = c; } }; });
+await pg.goto('file://' + process.cwd() + '/renderer/index.html'); await pg.waitForTimeout(900);
+await pg.screenshot({ path: '/tmp/s_welcome.png' });
+await pg.getByText('Customize installation').click(); await pg.waitForTimeout(500); await pg.screenshot({ path: '/tmp/s_custom.png' });
+await pg.getByRole('button', { name: 'Install', exact: true }).click(); await pg.waitForTimeout(300); await pg.evaluate(() => window.__prog(63)); await pg.waitForTimeout(700);
+await pg.screenshot({ path: '/tmp/s_install.png' });
+await pg.evaluate(() => window.__finish()); await pg.waitForTimeout(600); await pg.screenshot({ path: '/tmp/s_done.png' });
+console.log('errors', JSON.stringify(errs));
+await b.close();
