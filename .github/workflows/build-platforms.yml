@@ -1,19 +1,59 @@
-- uses: actions/checkout@v4
 
-- uses: actions/setup-node@v4
-  with:
-    node-version: 20
-    cache: npm
-    cache-dependency-path: NyxLauncher/package-lock.json
+name: Build Linux and macOS
 
-- name: Install dependencies
-  run: npm ci
-  working-directory: NyxLauncher
+on:
+  workflow_dispatch:
 
-- name: Build macOS
-  run: npm run dist:mac
-  working-directory: NyxLauncher
+permissions:
+  contents: read
 
-  - name: Build Linux
-  run: npm run dist:linux
-  working-directory: NyxLauncher
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: NyxLauncher/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: NyxLauncher
+
+      - name: Build Linux
+        run: npm run dist:linux
+        working-directory: NyxLauncher
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NYX-Launcher-Linux
+          path: NyxLauncher/dist/*.AppImage
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: NyxLauncher/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: NyxLauncher
+
+      - name: Build macOS
+        run: npm run dist:mac
+        working-directory: NyxLauncher
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NYX-Launcher-macOS
+          path: NyxLauncher/dist/*.dmg
+          if-no-files-found: error
